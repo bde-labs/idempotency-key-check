@@ -1,0 +1,36 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests -t .
+python3 -B - <<'PY'
+import pathlib
+import subprocess
+import sys
+from tests.test_cli import CASES
+
+root = pathlib.Path('.')
+for path in root.rglob('*'):
+    if path.is_symlink() or path.name == '__pycache__':
+        sys.exit('Unexpected link or cache')
+    if path.is_file():
+        raw = path.read_bytes()
+        if b'\0' in raw:
+            sys.exit('Unexpected NUL')
+        try:
+            raw.decode('utf-8')
+        except UnicodeError:
+            sys.exit('Invalid UTF-8')
+names = {'clean': 'test_clean_draft', 'key-form': 'test_key_form_draft', 'key-form-bare': 'test_key_form_bare_quoted', 'key-payload-reuse': 'test_key_payload_reuse', 'reuse-status': 'test_reuse_status', 'key-missing': 'test_key_missing', 'key-overlap': 'test_key_overlap', 'key-lifetime': 'test_key_lifetime', 'key-retry-after': 'test_key_retry_after'}
+cases = {case[0]: case for case in CASES}
+paths = sorted((root / 'samples').glob('*.json'))
+if {path.stem for path in paths} != set(names):
+    sys.exit('Unexpected samples')
+for path in paths:
+    result = subprocess.run([sys.executable, '-B', '-m', 'idempotency_key_check', str(path)], capture_output=True)
+    expected = 0 if path.name == 'clean.json' else 1
+    if result.returncode != expected or result.stderr:
+        sys.exit('Unexpected sample result: ' + str(path))
+    case = cases[names[path.stem]]
+    if path.read_bytes() != (case[3] + '\n').encode() or result.stdout != case[4].encode():
+        sys.exit('Unexpected sample content or output: ' + str(path))
+PY
