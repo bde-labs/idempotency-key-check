@@ -1,0 +1,1 @@
+{"config":{"profile":"draft","required_paths":["POST /v1/charges"]},"exchanges":[{"t":0,"method":"POST","path":"/v1/charges","body_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","status":500}]}
