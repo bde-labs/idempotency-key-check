@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "idempotency-key-check"
+version = "0.1.0"
+description = "Report where a saved HTTP log breaks Idempotency-Key draft-09 rules."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Software Development :: Quality Assurance",
+]
+keywords = ["idempotency", "http", "header", "retry", "uuid", "rfc9651", "api"]
+
+[project.scripts]
+idempotency-key-check = "idempotency_key_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/idempotency-key-check"
+Repository = "https://github.com/bde-labs/idempotency-key-check"
+Issues = "https://github.com/bde-labs/idempotency-key-check/issues"
+
+[tool.setuptools]
+packages = ["idempotency_key_check"]
